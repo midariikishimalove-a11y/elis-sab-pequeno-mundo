@@ -1,0 +1,59 @@
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#160f18;color:#f0e1d6}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 48% 46%,#46333d 0%,#2a1c2b 37%,#160e1b 70%,#110c14 100%);height:100svh}button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #f4c49c;outline-offset:4px}
+.top{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px 32px}.brand{display:flex;gap:11px;align-items:center}.mark{border:1px solid #be8b9f55;border-radius:50%;padding:11px 13px;font:italic 17px Georgia;letter-spacing:-2px}.mark i{font-size:10px;margin:0 3px;color:#c2758e}.brand h1{margin:0;font:22px Georgia,serif}.brand p{margin:4px 0 0;color:#bda5b5;font-size:12px}.pill{border-radius:30px;background:#2d202dd9;border:1px solid #ab83955e;padding:10px 15px;display:flex;align-items:center;gap:8px;font-size:13px}.light-icon{color:#f6d188;font-size:18px;line-height:1;text-shadow:0 0 12px #ffb663}.night .light-icon{color:#8d7a95;text-shadow:none}
+.main{position:relative;width:100%;height:100%;display:grid;place-items:center}.scene-area{position:absolute;inset:72px 0 90px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.scene-area.dragging{cursor:grabbing}.viewport{width:100%;height:100%;position:absolute;display:grid;place-items:center;pointer-events:none}.shadow{width:min(70vw,760px);height:min(20vw,130px);border-radius:50%;background:#070308;filter:blur(40px);position:absolute;top:75%;opacity:.8;pointer-events:none}#roomCanvas{width:100%;height:100%;display:block;pointer-events:none}
+.bottom{position:absolute;z-index:4;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:11px}.hint{color:#cdb6be;font-size:13px;border-radius:30px;background:#241923ac;border:1px solid #ad7f9433;padding:9px 15px}.hint span{font-size:17px;color:#ffbfac;vertical-align:middle;margin-right:6px}.hint b{font-weight:400;color:#9e7485;margin:0 5px}.controls{display:flex;gap:4px;border-radius:30px;padding:4px;background:#2c1e2cd9;border:1px solid #b4899b50}.controls button{display:grid;place-items:center;border-radius:50%;width:37px;height:37px;background:none;font:22px/1 system-ui}.controls button:hover{background:#6b4559}
+.modal{position:fixed;z-index:10;inset:0;display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}.shade{position:absolute;inset:0;background:#120b1ad0;backdrop-filter:blur(10px)}.note{position:relative;width:min(100%,440px);background:linear-gradient(135deg,#f6e6d2,#d5b7b0);color:#57374a;padding:40px 24px;text-align:center;border:1px solid #fae2d2;border-radius:3px;box-shadow:0 20px 70px #0006}.note>span{font-size:30px;color:#ae466a}.note h2{font:normal 28px Georgia,serif}.note p{font:italic 22px/1.3 Georgia,serif;margin:24px 0}.note small{font-size:12px;letter-spacing:2px;color:#98586c}.close{position:absolute;right:10px;top:6px;font-size:25px;color:#885060;background:none}
+@media(max-width:600px){.top{padding:20px 16px}.brand h1{font-size:20px}.brand p{font-size:11px}.pill{font-size:12px;padding:9px 12px}.scene-area{inset:75px 0 102px}.hint{font-size:12px}.bottom{bottom:max(22px,env(safe-area-inset-bottom))}.shadow{filter:blur(25px)}}@media(max-height:500px){.top{padding:12px 15px}.scene-area{inset:55px 0 70px}.bottom{gap:5px;bottom:8px}.hint{padding:5px 12px}.controls button{width:29px;height:29px}}@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+#depthCanvas,#roomCanvas{position:absolute;inset:0;display:block;pointer-events:none}
+#depthCanvas[hidden]{display:none}
+/* Pinch/drag gestures stay inside the scene, without browser scrolling. */
+.scene-area{overscroll-behavior:contain}
+/* Comic collection: the gallery complements the small 3D display shelf. */
+.controls .hq-control{font:600 12px/1 system-ui;width:auto;min-width:50px;padding:0 13px;border-left:1px solid #b4899b33;border-radius:22px;color:#efcdd8}
+.hq-panel{position:relative;display:flex;flex-direction:column;width:min(100%,740px);max-height:min(88svh,760px);border:1px solid #ad819a6e;background:#211925;border-radius:20px;overflow:hidden;box-shadow:0 28px 95px #0009;color:#f1dee7}
+.hq-head{padding:20px 22px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #b18fa82b}
+.hq-head h2{font:normal 26px Georgia,serif;margin:0 0 6px;color:#f4dfe5}.hq-head p,.hq-pending p{font-size:14px;line-height:1.5;color:#bba8bb;margin:0}
+.hq-close{font:28px/1 system-ui;background:#4a354b;border-radius:50%;width:36px;height:36px;flex-shrink:0}
+.hq-scroll{padding:18px 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#74536b #211925}
+.hq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px 13px}
+.comic-card{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:#eddce4;font-size:12px;line-height:1.35;min-width:0;padding:5px;border-radius:8px;transition:background .15s}
+.comic-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;background:#16111b;border-radius:3px;box-shadow:0 4px 12px #0008}
+.comic-card:hover,.comic-card:focus-visible{background:#523c54;outline:2px solid #d69dbb;outline-offset:1px}
+.hq-pending{margin-top:24px;padding:17px 0 0;border-top:1px solid #b18fa82b}.hq-pending h3{font:normal 18px Georgia,serif;margin:0 0 8px}.hq-pending p{margin-bottom:12px}
+#hqPending{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pending-comic{color:#d6bace;display:block;font-size:13px;text-decoration:none;border:1px solid #a47d993d;background:#332738;padding:10px;border-radius:8px;line-height:1.3}.pending-comic:hover{background:#4b344d}
+@media(max-width:600px){.hq-panel{max-height:88svh;border-radius:15px}.hq-head{padding:17px 15px 13px}.hq-head h2{font-size:24px}.hq-scroll{padding:14px 13px}.hq-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 6px}.comic-card{font-size:11px;padding:3px}.hq-pending p{font-size:13px}.controls .hq-control{padding:0 11px}}
+@media(max-width:370px){.hq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#hqPending{grid-template-columns:1fr}}
+/* Miniature record sleeves, with the original supplied artwork. */
+.vinyl-panel{width:min(100%,720px)}
+.vinyl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px}
+.vinyl-card{display:flex;flex-direction:column;text-align:left;gap:6px;min-width:0;padding:5px;border-radius:7px;background:transparent;color:#f2e1e7;outline:1px solid transparent;line-height:1.3;font-size:12px}
+.vinyl-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#130e19;display:block;box-shadow:0 4px 10px #0006;border-radius:2px}
+.vinyl-card small{font-size:11px;opacity:.7}
+.vinyl-card[aria-pressed="true"]{outline:2px solid #dca3bd;background:#51394d}
+.vinyl-card:hover:not([aria-pressed="true"]){background:#3d2e40}
+.vinyl-selection{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #b18fa82b;padding:15px 22px;font-size:13px;color:#d8b3c6}
+.vinyl-selection strong{font-weight:500;text-align:right;color:#f1dee7}
+@media(max-width:600px){.vinyl-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}.vinyl-card{padding:4px}.vinyl-selection{padding:12px 15px}}
+@media(max-width:370px){.vinyl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Printed memories: a white instant-photo border around the complete artwork. */
+.photo-panel{width:min(100%,640px);max-height:91svh}
+.photo-panel .hq-head{align-items:center;padding:15px 21px}
+.photo-panel .hq-head h2{margin:0}
+.photo-view{min-height:0;display:grid;place-items:center;padding:16px 20px 6px;overflow:hidden;flex:1}
+.photo-paper{width:max-content;max-width:100%;background:linear-gradient(135deg,#fff9f0,#eddfd1);padding:10px 10px 30px;box-shadow:0 8px 28px #0007;display:grid;place-items:center}
+.photo-paper img{display:block;width:auto;height:auto;max-width:min(100%,490px);max-height:min(49svh,490px);object-fit:contain}
+.photo-navigation{display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 0;font-size:14px;color:#d9bacb}
+.photo-navigation button{font:26px/1 system-ui;background:#4b354b;width:36px;height:34px;border-radius:50%;display:grid;place-items:center}
+.photo-thumbs{display:flex;justify-content:center;gap:8px;padding:8px 15px 18px;flex-shrink:0}
+.photo-thumb{width:65px;max-width:17%;padding:4px 4px 10px;background:#e8ded2;box-shadow:0 4px 9px #0005;outline:2px solid transparent}
+.photo-thumb img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#e8ded2}
+.photo-thumb[aria-pressed="true"]{outline-color:#e8a2c7}
+@media(max-width:600px){.photo-view{padding:10px 13px 3px}.photo-paper{padding:7px 7px 23px}.photo-paper img{max-height:47svh;max-width:min(100%,calc(100vw - 82px))}.photo-panel .hq-head{padding:12px 15px}.photo-thumb{width:58px}.photo-thumbs{gap:6px;padding-bottom:15px}}
+@media(max-width:600px){.controls{gap:1px}.controls .hq-control{padding:0 8px;min-width:42px;font-size:11px}.controls button:not(.hq-control){width:33px}}
+
+/* Carmine, aubergine and warm silver — the couple's signature colors. */
+body{background:radial-gradient(ellipse at 51% 45%,#473042 0%,#2c1d36 40%,#190f21 70%,#100a17 100%)}
+.mark{border-color:#c79abb77;color:#efcee2}.mark i{color:#c86d87}.pill,.controls,.hint{background:#271b2dcc;border-color:#b489bd60}
+.controls button:hover{background:#674464}.controls .hq-control{color:#efd1e6}.brand p{color:#c0a6c8}
