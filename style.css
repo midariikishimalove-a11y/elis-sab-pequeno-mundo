@@ -57,3 +57,13 @@
 body{background:radial-gradient(ellipse at 51% 45%,#473042 0%,#2c1d36 40%,#190f21 70%,#100a17 100%)}
 .mark{border-color:#c79abb77;color:#efcee2}.mark i{color:#c86d87}.pill,.controls,.hint{background:#271b2dcc;border-color:#b489bd60}
 .controls button:hover{background:#674464}.controls .hq-control{color:#efd1e6}.brand p{color:#c0a6c8}
+
+#roomClock{position:absolute;right:32px;top:70px;color:#d9b9d9;font-size:11px}
+.drawers-panel{position:relative;color:#efcde2;text-align:center;font-size:12px}
+.drawers-panel summary{cursor:pointer;list-style:none;padding:7px 17px;background:#2d2036ef;border:1px solid #ad7f9470;border-radius:20px}
+.drawers-panel summary::-webkit-details-marker{display:none}
+.drawer-options{position:absolute;bottom:35px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(2,1fr);gap:5px;min-width:200px;padding:9px;background:#24192bef;border:1px solid #ad7f9470;border-radius:10px;box-shadow:0 6px 22px #0009}
+.drawer-options button{border:1px solid #b489bd55;background:#422c49;border-radius:7px;padding:8px;white-space:nowrap}
+.drawer-options [aria-pressed=true]{background:#80506b}
+@media(max-width:600px){#roomClock{right:16px;top:65px}.bottom{gap:6px}.scene-area{bottom:126px}.drawers-panel summary{padding:5px 12px}}
+@media(max-height:500px){#roomClock{top:53px;right:15px}.scene-area{bottom:100px}.drawers-panel summary{padding:3px 12px}}

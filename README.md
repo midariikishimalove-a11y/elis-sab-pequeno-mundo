@@ -1,22 +1,21 @@
 # Elis & Sab — Nosso pequeno mundo ❤️💜
 
-Quarto interativo em miniatura, com estética gótica romântica.
+Quarto interativo em miniatura, com estética gótica romântica. [Abra o site](https://midariikishimalove-a11y.github.io/elis-sab-pequeno-mundo/).
 
-## Abrir o projeto
-Abra `index.html` em um navegador moderno. Não é necessário instalar dependências, nem usar chaves ou tokens.
+## Abrir
+Baixe o [ZIP atualizado do repositório](https://github.com/midariikishimalove-a11y/elis-sab-pequeno-mundo/archive/refs/heads/main.zip), extraia e abra `index.html` em um navegador moderno. As imagens existentes estão incorporadas em `assets-data.js`. Não usa servidor, conta, chave ou localização do visitante.
 
-- Arraste para girar; use os botões de zoom ou o gesto de pinça.
-- Alterne a iluminação e toque nas personagens.
-- As galerias mostram HQs, capas de vinis e polaroides.
-- As canecas e os consoles são decorativos.
+## Novidades
+- Janela com horário de Barra Mansa, RJ (America/Sao_Paulo). O cálculo de posição solar usa coordenadas fixas da cidade e troca entre céu diurno, crepúsculo e noite conforme a data. O interruptor de luz original permanece independente.
+- Cinco gavetas 3D que abrem e fecham: duas no criado-mudo, três na mesa. Toque no móvel ou use o menu Gavetas. Apenas uma fica aberta por vez. Em modo de movimento reduzido ou renderização por CPU, a transição é imediata.
+- Movimento suave do recorte 2D existente em WebGL, respeitando redução de movimento. O relógio já reserva seis momentos: dormir, acordar, café, jogar, ler e aconchegar.
+- As seis ilustrações novas de Elis & Sab estão planejadas para a próxima atualização. Mantida a arte aprovada em vez de substituir por desenhos provisórios diferentes. A integração aceita os seis arquivos WebP transparentes referenciados em `ROOM_ASSETS`, sob `assets/poses/{sleep,stretch,coffee,play,read,cuddle}.webp`.
 
-## Arquivos
-O site da raiz usa HTML, CSS e JavaScript; as imagens do visualizador estão em `assets-data.js`.
-O arquivo `elis-sab-projeto-completo.zip` contém a versão original modular, com todas as imagens organizadas na pasta `assets`. Extraia o ZIP e abra `index.html`; para desenvolvimento também pode executar `python3 -m http.server 8000` na pasta extraída.
+Conservados: as galerias de HQs, fotos e vinis, os pôsteres, a TV de tubo, os consoles Nintendo 64 e PS2, a decoração original e as canecas sem ação de clique. Guarda-roupa, pet e alterações de iluminação seguem fora do escopo.
 
-O renderizador corrige a composição de luzes e sombras e utiliza filtragem das texturas. As HQs mantêm os links originais do Drive; a disponibilidade depende das permissões dos arquivos.
+O arquivo `elis-sab-projeto-completo.zip` preserva a versão modular anterior; para a versão vigente, use o ZIP do repositório acima.
 
-## Hospedagem
-O conteúdo é estático. Pode ser hospedado a partir da raiz em um serviço de sites estáticos. O repositório é privado para preservar as artes e os links pessoais; não há GitHub Pages público ativo.
+## Testes
+Sintaxe JavaScript e transições solares verificadas; Chromium headless em 1360×900, 390×844 e 844×390: seleção e fechamento da gaveta, galerias, zoom/reset e ausência de erros JavaScript. Em 390×844, as cinco gavetas, pinça, arraste e céu noturno também passaram em WebGL e renderização por CPU. As dimensões menores são simulações, não um teste real no Safari do iPhone.
 
-As artes, capas e referências pertencem a seus respectivos criadores. Não redistribua sem autorização.
+As artes, capas e referências pertencem aos respectivos criadores. Os links de Drive já existentes continuam sujeitos às suas próprias permissões.

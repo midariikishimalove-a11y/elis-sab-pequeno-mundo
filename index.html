@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171019">
 <title>Elis & Sab — Nosso quarto</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header class="top">
   <div class="brand"><div class="mark">S<i>♥</i>E</div><div><h1>Elis & Sab</h1><p>Nosso pequeno mundo</p></div></div>
   <button class="pill" id="lights" aria-label="Apagar a luz do quarto" aria-pressed="true"><span class="light-icon">✦</span><span id="lightText">Luz acesa</span></button>
+  <div id="roomClock" aria-label="Horário local de Barra Mansa"></div>
 </header>
 <main class="main">
   <div class="scene-area" id="sceneArea" role="group" aria-label="Maquete tridimensional de um quarto. Arraste para mudar o ângulo."><div class="shadow"></div><div class="viewport"><div class="world" id="world"></div></div></div>
   <div class="bottom">
     <div class="hint"><span>⟷</span> Arraste para explorar <b>·</b> Toque nas duas</div>
+    <details class="drawers-panel"><summary>Gavetas</summary><div class="drawer-options"><button data-drawer="drawer-nightstand-0" aria-pressed="false">Criado · 1</button><button data-drawer="drawer-nightstand-1" aria-pressed="false">Criado · 2</button><button data-drawer="drawer-desk-0" aria-pressed="false">Mesa · 1</button><button data-drawer="drawer-desk-1" aria-pressed="false">Mesa · 2</button><button data-drawer="drawer-desk-2" aria-pressed="false">Mesa · 3</button></div></details>
     <div class="controls">
       <button id="out" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
       <button id="reset" aria-label="Voltar à visão inicial" title="Visão inicial">⌂</button>
@@ -30,13 +32,14 @@
 <div class="modal" id="hqLibrary" hidden><div class="shade" data-close-hqs></div><article class="hq-panel" role="dialog" aria-modal="true" aria-labelledby="hqTitle"><header class="hq-head"><div><h2 id="hqTitle">Nossa estante</h2><p>Toque em uma capa para abrir no Drive.</p></div><button id="closeHqs" data-close-hqs aria-label="Fechar estante" class="hq-close">×</button></header><div class="hq-scroll"><div class="hq-grid" id="hqGrid"></div><section class="hq-pending"><h3>Capas pendentes</h3><p>Os arquivos compactados não puderam ser visualizados no Drive. Os links continuam disponíveis.</p><div id="hqPending"></div></section></div></article></div>
 <div class="modal" id="vinylLibrary" hidden><div class="shade" data-close-vinyls></div><article class="hq-panel vinyl-panel" role="dialog" aria-modal="true" aria-labelledby="vinylTitle"><header class="hq-head"><div><h2 id="vinylTitle">Nossos vinis</h2><p>Escolha uma capa para deixar ao lado do toca-discos.</p></div><button id="closeVinyls" data-close-vinyls aria-label="Fechar coleção de vinis" class="hq-close">×</button></header><div class="hq-scroll"><div class="vinyl-grid" id="vinylGrid"></div></div><div class="vinyl-selection" aria-live="polite"><span>Capa em destaque</span><strong id="vinylSelected"></strong></div></article></div>
 <div class="modal" id="photoLibrary" hidden><div class="shade" data-close-photos></div><article class="hq-panel photo-panel" role="dialog" aria-modal="true" aria-labelledby="photoTitle"><header class="hq-head"><div><h2 id="photoTitle">Nossas polaroides</h2></div><button id="closePhotos" data-close-photos aria-label="Fechar polaroides" class="hq-close">×</button></header><div class="photo-view"><div class="photo-paper"><img id="photoMain" alt=""></div></div><div class="photo-navigation"><button id="prevPhoto" aria-label="Polaroide anterior">‹</button><span id="photoCount" aria-live="polite"></span><button id="nextPhoto" aria-label="Próxima polaroide">›</button></div><div class="photo-thumbs" id="photoThumbs"></div></article></div>
-<script src="assets-data.js?v=17"></script>
-<script src="mugs.js?v=17"></script>
-<script src="vinyls.js?v=17"></script>
-<script src="hqs.js?v=17"></script>
-<script src="depth-renderer.js?v=17"></script>
-<script src="posters.js?v=17"></script>
-<script src="theme.js?v=17"></script>
-<script src="room.js?v=17"></script>
+<script src="assets-data.js?v=18"></script>
+<script src="mugs.js?v=18"></script>
+<script src="vinyls.js?v=18"></script>
+<script src="hqs.js?v=18"></script>
+<script src="depth-renderer.js?v=18"></script>
+<script src="posters.js?v=18"></script>
+<script src="theme.js?v=18"></script>
+<script src="room-life.js?v=18"></script>
+<script src="room.js?v=18"></script>
 </body>
 </html>
