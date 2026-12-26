@@ -1,21 +1,14 @@
 # Elis & Sab — Nosso pequeno mundo ❤️💜
 
-Quarto interativo em miniatura, com estética gótica romântica. [Abra o site](https://midariikishimalove-a11y.github.io/elis-sab-pequeno-mundo/).
-
-## Abrir
-Baixe o [ZIP atualizado do repositório](https://github.com/midariikishimalove-a11y/elis-sab-pequeno-mundo/archive/refs/heads/main.zip), extraia e abra `index.html` em um navegador moderno. As imagens existentes estão incorporadas em `assets-data.js`. Não usa servidor, conta, chave ou localização do visitante.
+Quarto interativo em miniatura. [GitHub Pages](https://midariikishimalove-a11y.github.io/elis-sab-pequeno-mundo/) · [Site original](https://elis-sab-pequeno-mundo.pinkivy8192.chatgpt.site).
 
 ## Novidades
-- Janela com horário de Barra Mansa, RJ (America/Sao_Paulo). O cálculo de posição solar usa coordenadas fixas da cidade e troca entre céu diurno, crepúsculo e noite conforme a data. O interruptor de luz original permanece independente.
-- Cinco gavetas 3D que abrem e fecham: duas no criado-mudo, três na mesa. Toque no móvel ou use o menu Gavetas. Apenas uma fica aberta por vez. Em modo de movimento reduzido ou renderização por CPU, a transição é imediata.
-- Movimento suave do recorte 2D existente em WebGL, respeitando redução de movimento. O relógio já reserva seis momentos: dormir, acordar, café, jogar, ler e aconchegar.
-- As seis ilustrações novas de Elis & Sab estão planejadas para a próxima atualização. Mantida a arte aprovada em vez de substituir por desenhos provisórios diferentes. A integração aceita os seis arquivos WebP transparentes referenciados em `ROOM_ASSETS`, sob `assets/poses/{sleep,stretch,coffee,play,read,cuddle}.webp`.
+- Janela com posição solar aproximada de Barra Mansa, RJ, e fuso America/Sao_Paulo. Céu de madrugada, amanhecer, dia, pôr do sol e noite, automático e sem geolocalização.
+- Seis poses ilustradas: 00–06 dormir; 06–09 acordar; 09–12 café; 12–17 ler HQ; 17–21 jogar; 21–24 carinho. Movimento suave no WebGL quando disponível; redução de movimento respeitada.
+- Cinco gavetas com bilhetes e animação de abertura e fechamento; duas no criado-mudo e três na mesa. Em dispositivos com renderização por CPU, abertura imediata.
+- Mantidas as galerias, as canecas decorativas e toda a decoração. Guarda-roupa, gato e mudanças de iluminação ficam para depois.
 
-Conservados: as galerias de HQs, fotos e vinis, os pôsteres, a TV de tubo, os consoles Nintendo 64 e PS2, a decoração original e as canecas sem ação de clique. Guarda-roupa, pet e alterações de iluminação seguem fora do escopo.
+## Abrir offline
+Baixe `elis-sab-projeto-completo.zip`, extraia e abra `index.html` em um navegador moderno. Ou baixe o ZIP do repositório; os ativos anteriores são incorporados no `assets-data.js` e as seis novas poses em `couple-routine.png`.
 
-O arquivo `elis-sab-projeto-completo.zip` preserva a versão modular anterior; para a versão vigente, use o ZIP do repositório acima.
-
-## Testes
-Sintaxe JavaScript e transições solares verificadas; Chromium headless em 1360×900, 390×844 e 844×390: seleção e fechamento da gaveta, galerias, zoom/reset e ausência de erros JavaScript. Em 390×844, as cinco gavetas, pinça, arraste e céu noturno também passaram em WebGL e renderização por CPU. As dimensões menores são simulações, não um teste real no Safari do iPhone.
-
-As artes, capas e referências pertencem aos respectivos criadores. Os links de Drive já existentes continuam sujeitos às suas próprias permissões.
+Testados o cálculo horário, a abertura e seleção de gavetas e as seis imagens carregadas no navegador de prévia. Sem teste em iPhone físico. As artes, capas e referências pertencem aos respectivos criadores; links Drive continuam sujeitos às próprias permissões.

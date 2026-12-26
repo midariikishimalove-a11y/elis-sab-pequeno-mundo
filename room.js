@@ -147,7 +147,7 @@ const dollImg=new Image();dollImg.onload=()=>{
  // An ivory paper silhouette, akin to a hand-cut border, beneath the original image.
  const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height;const m=mask.getContext('2d');m.drawImage(dollImg,pad,pad);m.globalCompositeOperation='source-in';m.fillStyle='#fcf1e3';m.fillRect(0,0,mask.width,mask.height);
  for(let a=0;a<Math.PI*2;a+=Math.PI/8)g.drawImage(mask,Math.cos(a)*7,Math.sin(a)*7);
- g.drawImage(dollImg,pad,pad);T.dolls=c;render()
+ g.drawImage(dollImg,pad,pad);if(!T.dolls)T.dolls=c;render()
 };dollImg.src=roomAsset('assets/seated-dolls.webp');
 function face(points,normal,tex,group=2,id='',shade=1){F.push({points,normal,tex,group,id,shade})}
 function surface(x,y,z,w,h,tex,group=2,id='',kind='front',tilt=0){
@@ -166,43 +166,54 @@ function box(x,y,z,w,h,d,side,top=side,group=2){
  face([V(l,u,k),V(l,u,f),V(l,b,f),V(l,b,k)],V(-1,0,0),side,group,'',.8);
 }
 applyCharacterTheme();
-// A daylight texture, a warm sunrise/sunset and the original moonlit window.
-material('windowDay',116,165,(g,w,h)=>{
- const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#82badb');sky.addColorStop(.58,'#c6e5ec');sky.addColorStop(1,'#f4d4b2');fill(g,w,h,sky);
- g.fillStyle='#fff1ba';g.beginPath();g.arc(77,34,12,0,Math.PI*2);g.fill();
- for(const [x,y,r] of [[24,49,19],[75,72,22],[9,87,15]]){g.fillStyle='#fff7e7ba';g.beginPath();g.ellipse(x,y,r,6,0,0,Math.PI*2);g.fill();}
- g.fillStyle='#849a85';g.beginPath();g.moveTo(0,h);for(const [x,y] of [[0,143],[18,135],[38,147],[57,129],[83,139],[116,127]])g.lineTo(x,y);g.lineTo(w,h);g.fill();
- g.strokeStyle='#392c43';g.lineWidth=7;g.strokeRect(3,3,w-6,h-6);line(g,w/2,0,w/2,h,'#4f3748',5);line(g,0,h/2,w,h/2,'#4f3748',4);
-},false);
-material('windowTwilight',116,165,(g,w,h)=>{
- const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#635385');sky.addColorStop(.64,'#c9899f');sky.addColorStop(1,'#f2b180');fill(g,w,h,sky);
- g.fillStyle='#ffe5ad';g.beginPath();g.arc(72,105,12,0,Math.PI*2);g.fill();
- g.fillStyle='#55455f';g.beginPath();g.moveTo(0,h);for(const [x,y] of [[0,143],[18,135],[38,147],[57,129],[83,139],[116,127]])g.lineTo(x,y);g.lineTo(w,h);g.fill();
- g.strokeStyle='#392c43';g.lineWidth=7;g.strokeRect(3,3,w-6,h-6);line(g,w/2,0,w/2,h,'#4f3748',5);line(g,0,h/2,w,h/2,'#4f3748',4);
-},false);
-const drawers=new Map();
-material('drawerInside',96,64,(g,w,h)=>grainWood(g,w,h,'#715565','#483343'),false);
-function drawerCabinet(key,x,y,z,w,h,d,count){
- const side=2,step=h/count,front=z+d/2;
- // Shell has a real open front; drawer boxes occupy the cavities.
- box(x-w/2+side/2,y,z,side,h,d,'whiteBoard','oakTop',2);
- box(x+w/2-side/2,y,z,side,h,d,'whiteBoard','oakTop',2);
- box(x,y,z-d/2+side/2,w-2*side,h,side,'whiteBoard','oakTop',2);
- for(let i=0;i<=count;i++)box(x,y-h/2+i*step,z,w-2*side,side,d,'whiteBoard','oakTop',2);
- for(let i=0;i<count;i++){
-  const id='drawer-'+key+'-'+i,cy=y-h/2+(i+.5)*step,innerW=w-5,innerH=step-4,innerD=d-5,cZ=front-.9-innerD/2,beg=F.length;
-  // Open-topped wooden tray and a few fictional paper keepsakes.
-  box(x,cy+innerH/2-1,cZ,innerW,2,innerD,'drawerInside','drawerInside',2);
-  for(const sx of [x-innerW/2+1,x+innerW/2-1])box(sx,cy,cZ,2,innerH,innerD,'drawerInside','oakTop',2);
-  box(x,cy,cZ-innerD/2+1,innerW,innerH,2,'drawerInside','oakTop',2);
-  box(x,cy,front-1,innerW,innerH,2,'drawerInside','oakTop',2);
-  box(x-innerW*.15,cy+innerH/2-3,cZ+innerD*.15,innerW*.34,2,innerD*.27,i%2?'book2':'book','paperNote',2);
-  box(x+innerW*.22,cy+innerH/2-3,cZ-innerD*.16,innerW*.22,2,innerD*.19,'book3','paperNote',2);
-  surface(x,cy,front+.15,innerW,innerH,'drawerCream',3,id);
-  let faces=F.slice(beg);for(const f of faces)f.id=id;
-  drawers.set(id,{faces,base:faces.map(f=>f.points.map(p=>[...p])),open:false,offset:0,target:0,max:Math.min(28,d*.45)});
- }
+// The view changes with the actual solar position in Barra Mansa, independent of the lamp switch.
+const skyColors={
+ night:['#17152f','#352b53','#665678','#74526b','#42334e'],
+ dawn:['#3b4169','#746b98','#c49bab','#f4b8a0','#67546e'],
+ sunrise:['#6d90b6','#a7bfd2','#f4d5b6','#f4b28b','#778a83'],
+ day:['#609dd1','#92c4e5','#c6dfeb','#e2ece7','#698f83'],
+ sunset:['#555488','#b577a0','#f3b49f','#e58f79','#68546b'],
+ dusk:['#2c3058','#655482','#ad7997','#d18c9b','#4e405c']
+};
+for(const [key,c] of Object.entries(skyColors)){
+ material('sky-'+key,232,330,(g,w,h)=>{
+  const a=g.createLinearGradient(0,0,0,h);c.slice(0,4).forEach((v,i)=>a.addColorStop(i/3,v));fill(g,w,h,a);
+  const dark=key==='night'||key==='dawn'||key==='dusk';
+  if(dark){for(let i=0;i<(key==='night'?19:5);i++){const x=13+(i*59+23)%206,y=15+(i*37+8)%155;star(g,x,y,i%4===0?2.5:1.5,'#f5e5dfb0')}}
+  if(key==='night'){g.fillStyle='#f6e5ed';g.beginPath();g.arc(151,56,23,0,Math.PI*2);g.fill()}
+  else if(key==='day'||key==='sunrise'||key==='sunset'){
+   const x=key==='sunrise'?43:key==='sunset'?180:159,y=key==='day'?53:193;
+   g.fillStyle=key==='day'?'#fff6c7':'#ffdfaa';g.beginPath();g.arc(x,y,24,0,Math.PI*2);g.fill();
+  }
+  for(let i=0;i<5;i++){g.fillStyle=dark?'#e5d3ee27':'#ffffff76';g.beginPath();g.ellipse(26+(i*71)%245,88+i*28,43+(i%3)*13,8+i%3*4,-.036,0,Math.PI*2);g.fill()}
+  g.fillStyle=c[4];g.beginPath();g.moveTo(0,h);[.86,.77,.84,.73,.79,.74,.85,.80,.90].forEach((y,i)=>g.lineTo(i*w/8,h*y));g.lineTo(w,h);g.fill();
+  g.fillStyle=dark?'#2f2c45':'#526e68';g.beginPath();g.moveTo(0,h);[.93,.89,.91,.84,.91,.88,.93,.86,.94].forEach((y,i)=>g.lineTo(i*w/8,h*y));g.lineTo(w,h);g.fill();
+  g.strokeStyle='#392c43';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);line(g,w/2,0,w/2,h,'#4f3748',10);line(g,0,h/2,w,h/2,'#4f3748',8);
+ },false);
 }
+let routineState=RoomRoutine.at();
+T.window=T['sky-'+routineState.sky];
+// Drawers are actual moving miniature trays, not hotspots detached from the geometry.
+const drawerModels=[],drawerContents=[
+ {title:'Um bilhete de amor',icon:'♥',message:'Em qualquer universo, eu escolheria você.'},
+ {title:'Uma lembrança',icon:'♡',message:'A nossa casinha, um lugar pequeno cheio de amor.'},
+ {title:'Vale uma partida',icon:'✦',message:'Uma partida no Nintendo 64 ou no PS2, só nós duas.'},
+ {title:'Vale uma noite de HQs',icon:'♡',message:'Um capítulo, um abraço e mais um capítulo.'},
+ {title:'Um segredo',icon:'♥',message:'Meu lugar favorito no mundo é do seu lado.'}
+];
+material('drawerSlot',92,33,(g,w,h)=>{fill(g,w,h,'#211721');g.strokeStyle='#43303d';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4)},false);
+material('drawerTray',128,60,(g,w,h)=>{grad(g,w,h,'#503b4e','#3b2b37');g.strokeStyle='#c394a24d';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)},false);
+for(let i=0;i<5;i++)material('drawerNote'+i,88,54,(g,w,h)=>{fill(g,w,h, ['#f4ddcb','#e6c9dc','#d5bddf','#ead5cf','#f4c8d4'][i]);g.strokeStyle='#806078';g.lineWidth=1.6;g.strokeRect(3,3,w-6,h-6);line(g,9,8,w/2,h/2,'#96788c',1.5);line(g,w-9,8,w/2,h/2,'#96788c',1.5);text(g,drawerContents[i].icon,w/2,h/2+5,20,'#a64f72')},false);
+function addDrawer(index,x,y,z,dw,dh){
+ surface(x,y,z-.4,dw,dh,'drawerSlot',3);
+ const start=F.length,depth=20;
+ box(x,y,z-depth/2-.3,dw-2,dh-2,depth,'drawerTray','drawerTray',3);
+ surface(x,y,z,dw,dh,'drawerCream',3,'drawer-'+index);
+ surface(x,y-dh/2+.4,z-depth/2,dw*.55,depth*.65,'drawerNote'+index,3,'drawer-note-'+index,'top');
+ const faces=F.slice(start),base=faces.map(f=>f.points.map(p=>p.slice()));
+ drawerModels.push({index,faces,base,value:0,target:0,note:faces.at(-1)});
+}
+function setDrawerPosition(m,n){m.value=n;for(let i=0;i<m.faces.length;i++)m.faces[i].points=m.base[i].map(p=>V(p[0],p[1],p[2]+n*24));m.note.hidden=n<.52;}
 
 // The model is a small physical paper-and-wood diorama, not a full-size room.
 box(0,151,0,552,12,374,'cardboard','floor',0);
@@ -220,7 +231,6 @@ surface(40,144.15,91,205,133,'contact',1,'','top');
 surface(40,143.8,86,194,121,'rugOval',1,'','top');
 // A smaller paper window with fabric curtains and a miniature wooden sill.
 surface(191,-55,-172.5,135,147,'window',1);
-const windowFace=F[F.length-1];
 box(191,21,-165,146,5,17,'oak','oakTop',1);
 box(191,-132,-162,162,5,6,'oak','oakTop',1);
 surface(115,-57,-158,27,155,'curtain',1);surface(267,-57,-158,25,155,'curtain',1);
@@ -289,9 +299,9 @@ box(-145,89,8,226,7,117,'plaidDrop','plaid',2);
 face([V(-258,85.8,67.1),V(-32,85.8,67.1),V(-37,117,76),V(-253,117,77)],V(0,-.12,1),'plaidDrop',2,'',.94);
 face([V(-31.6,85.8,67.1),V(-31.6,85.8,-44),V(-30,113,-42),V(-37,117,76)],V(1,-.12,0),'plaidDrop',2,'',.88);
 // Petite nightstand with drawn-on miniature drawer details.
-drawerCabinet('nightstand',-4,119,-128,52,51,57,2);
+box(-4,119,-128,52,51,57,'whiteBoard','oakTop',2);
 box(-4,92,-128,58,5,62,'oak','oakTop',2);
-
+for(let i=0;i<2;i++)addDrawer(i,-4,105+i*21,-98,46,17);
 box(-4,85,-133,22,7,21,'oak','oakTop',2);box(-4,70,-133,4,25,4,'oak','oak',2);
 // The lampshade has four sloped sides, so it still looks right while rotating.
 const lx=-4,lz=-133,lt=39,lb=65,a=8,b=17;
@@ -314,7 +324,8 @@ for(const [cx,cz,hh,tex] of [[-21,-106,9,'wineWax'],[-21,-118,14,'plumWax']]){
 const dx=176,dz=-112;
 box(dx,77,dz,170,7,94,'oak','oakTop',2);
 for(const x of [98,249])for(const z of [-150,-73])box(x,112,z,8,66,8,'oak','oak',2);
-drawerCabinet('desk',242,110,dz,39,61,75,3);
+box(242,110,dz,39,61,75,'whiteBoard','oakTop',2);
+for(let i=0;i<3;i++)addDrawer(i+2,242,91+i*19,-73.7,36,16);
 // Miniature retro gaming corner — a deep CRT television, two distinct console models.
 material('crtCabinet',128,100,(g,w,h)=>{
  grad(g,w,h,'#66636b','#3b3840');
@@ -533,7 +544,46 @@ Promise.allSettled(PHOTOS.map(p=>new Promise((resolve,reject)=>{
 
 // The couple are actual paper cutouts, seated on the mini bed. The art remains untouched.
 surface(-144,35,-59,158,116,'dolls',3,'dolls');
-const coupleFace=F[F.length-1],coupleBase=coupleFace.points.map(p=>[...p]);
+const dollFace=F.at(-1),dollBase=dollFace.points.map(p=>p.slice()),poseTextures=[];
+const poseSheet=new Image();
+poseSheet.onload=()=>{
+ const cols=3,rows=2,cw=poseSheet.naturalWidth/cols,ch=poseSheet.naturalHeight/rows;
+ for(let i=0;i<6;i++){
+  const tile=document.createElement('canvas');tile.width=Math.floor(cw);tile.height=Math.floor(ch);const g=tile.getContext('2d',{willReadFrequently:true});
+  g.drawImage(poseSheet,i%cols*cw,Math.floor(i/cols)*ch,cw,ch,0,0,tile.width,tile.height);
+  const data=g.getImageData(0,0,tile.width,tile.height).data;let left=tile.width,top=tile.height,right=0,bottom=0;
+  for(let y=0;y<tile.height;y++)for(let x=0;x<tile.width;x++)if(data[(y*tile.width+x)*4+3]>32){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
+  if(right<=left||bottom<=top)continue;
+  const c=document.createElement('canvas');c.width=512;c.height=376;const k=c.getContext('2d'),bw=right-left+1,bh=bottom-top+1,ratio=Math.min(492/bw,363/bh);
+  const dw=bw*ratio,dh=bh*ratio;
+  k.drawImage(tile,left,top,bw,bh,(512-dw)/2,373-dh,dw,dh);
+  poseTextures[i]=c;
+ }
+ area.dataset.posesLoaded=String(poseTextures.filter(Boolean).length);
+ syncRoutine(true);
+};
+poseSheet.onerror=()=>{area.dataset.posesLoaded='0'};
+poseSheet.src='couple-routine.png';
+for(const m of drawerModels)setDrawerPosition(m,0);
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function syncRoutine(force=false){
+ const next=RoomRoutine.at(),changed=next.pose!==routineState.pose||next.sky!==routineState.sky;
+ routineState=next;T.window=T['sky-'+next.sky];
+ if(poseTextures[next.pose])T.dolls=poseTextures[next.pose];
+ area.dataset.sky=next.sky;area.dataset.pose=String(next.pose);
+ area.dataset.daylight=String(next.daylight);
+ const clock=document.querySelector('#roomClock');clock.textContent='Barra Mansa · '+next.clock;
+ clock.dateTime=new Date().toISOString();document.querySelector('#routineLabel').textContent=next.label;
+ if(force||changed)render();
+}
+let breathingTimer=0;
+function breathe(){
+ if(document.hidden||reduceMotion.matches||fingers.size||movingQuality||drawerAnimation||!gpu||gpu instanceof SoftwareDepthRenderer)return;
+ const shift=Math.sin(performance.now()/1250)*1.05;
+ dollFace.points=dollBase.map((p,i)=>V(p[0],p[1]-(i<2?shift:0),p[2]));
+ render();
+}
+
 surface(-145,128,65,32,29,'heart',4,'heart');
 function camera(v){let [x,y,z]=v,c=Math.cos(rad(yaw)),s=Math.sin(rad(yaw)),xx=x*c+z*s,zz=-x*s+z*c,cp=Math.cos(rad(pitch)),sp=Math.sin(rad(pitch));return [xx,y*cp-zz*sp,y*sp+zz*cp]}
 function project(p){const a=camera(p);return [w/2+a[0]*scale,h/2+a[1]*scale-7,a[2]]}
@@ -550,7 +600,7 @@ function draw(f,p){const t=T[f.tex];if(!t)return;const [a,b,c,d]=p,tw=t.width||t
 let speech='',speechTimer;const phrases=['Meu lugar favorito é aqui com você.','Só mais cinco minutinhos?','É tão bom ficar juntinhas.','Nosso cantinho.'];let phraseIdx=0;
 function render(){
  if(!w||!h)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hitAreas.length=0;
- const list=F.filter(f=>camera(f.normal)[2]>.02).map(f=>({f,p:f.points.map(project)}));for(const o of list)o.depth=o.p.reduce((s,p)=>s+p[2],0)/4;
+ const list=F.filter(f=>!f.hidden&&camera(f.normal)[2]>.02).map(f=>({f,p:f.points.map(project)}));for(const o of list)o.depth=o.p.reduce((s,p)=>s+p[2],0)/4;
  list.sort((a,b)=>a.f.group-b.f.group||a.depth-b.depth);
  if(gpu){
     // Keep exact depth visibility; draw opaque surfaces before alpha cutouts.
@@ -649,7 +699,37 @@ function closePhotos(){photoModal.hidden=true;photoFocus?.focus()}
 photoBtn.onclick=()=>openPhotos();photoModal.querySelectorAll('[data-close-photos]').forEach(b=>b.onclick=closePhotos);
 document.querySelector('#prevPhoto').onclick=()=>showPhoto(photoIndex-1);
 document.querySelector('#nextPhoto').onclick=()=>showPhoto(photoIndex+1);
-function interact(id){if(id.startsWith('drawer-')){toggleDrawer(id);return}if(id.startsWith('mug-'))return;if(id.startsWith('photo-')){openPhotos(id.slice(6));return}if(id.startsWith('vinyl-')){openVinyls(id.slice(6));return}if(id.startsWith('hq-')){openCollection(Number(id.slice(3)));return}if(id==='dolls'){speech=phrases[phraseIdx++%phrases.length]+' ♡';render();clearTimeout(speechTimer);speechTimer=setTimeout(()=>{speech='';render()},3400)}else if(id==='heart'){prevFocus=document.activeElement;modal.hidden=false;document.querySelector('.close').focus()}}
+const drawerModal=document.querySelector('#drawerModal'),drawerButtons=document.querySelector('#drawerSwitches');let openDrawerIndex=-1,drawerAnimation=0,drawerFocus=null,drawerDialogTimer=0;
+function drawerMotion(index){
+ clearTimeout(drawerDialogTimer);cancelAnimationFrame(drawerAnimation);drawerAnimation=0;
+ const start=performance.now(),starts=drawerModels.map(m=>m.value);
+ for(const m of drawerModels)m.target=m.index===index?1:0;
+ const fast=reduceMotion.matches||gpu instanceof SoftwareDepthRenderer;
+ if(fast){drawerModels.forEach(m=>setDrawerPosition(m,m.target));render();return;}
+ function step(now){const t=Math.min(1,(now-start)/260),e=1-(1-t)**3;drawerModels.forEach((m,i)=>setDrawerPosition(m,starts[i]+(m.target-starts[i])*e));render();if(t<1)drawerAnimation=requestAnimationFrame(step);else drawerAnimation=0}
+ drawerAnimation=requestAnimationFrame(step);
+}
+function showDrawer(index){
+ if(index<0||index>=drawerModels.length)return;
+ openDrawerIndex=index;drawerMotion(index);
+ const o=drawerContents[index];document.querySelector('#drawerTitle').textContent=o.title;document.querySelector('#drawerIcon').textContent=o.icon;document.querySelector('#drawerMessage').textContent=o.message;
+ drawerButtons.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ if(drawerModal.hidden)drawerFocus=document.activeElement;
+ drawerModal.hidden=false;drawerModal.querySelector('.close').focus();
+}
+function hideDrawer(){drawerModal.hidden=true;drawerFocus?.focus()}
+function closeDrawer(){openDrawerIndex=-1;drawerMotion(-1);hideDrawer()}
+function tapDrawer(index,isNote){
+ if(isNote){showDrawer(index);return}
+ if(openDrawerIndex===index){closeDrawer();return}
+ openDrawerIndex=index;drawerMotion(index);
+ drawerDialogTimer=setTimeout(()=>showDrawer(index),reduceMotion.matches?0:300);
+}
+drawerContents.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.setAttribute('aria-label','Abrir gaveta '+(i+1));b.setAttribute('aria-pressed','false');b.onclick=()=>showDrawer(i);drawerButtons.appendChild(b)});
+document.querySelector('#drawersBtn').onclick=()=>showDrawer(openDrawerIndex<0?0:openDrawerIndex);
+document.querySelector('#shutDrawer').onclick=closeDrawer;
+drawerModal.querySelectorAll('[data-close-drawer]').forEach(b=>b.onclick=hideDrawer);
+function interact(id){if(id.startsWith('drawer-note-')){tapDrawer(Number(id.slice(12)),true);return}if(id.startsWith('drawer-')){tapDrawer(Number(id.slice(7)),false);return}if(id.startsWith('mug-'))return;if(id.startsWith('photo-')){openPhotos(id.slice(6));return}if(id.startsWith('vinyl-')){openVinyls(id.slice(6));return}if(id.startsWith('hq-')){openCollection(Number(id.slice(3)));return}if(id==='dolls'){speech=(phraseIdx++%2?phrases[phraseIdx%phrases.length]:routineState.line)+' ♡';render();clearTimeout(speechTimer);speechTimer=setTimeout(()=>{speech='';render()},3400)}else if(id==='heart'){prevFocus=document.activeElement;modal.hidden=false;document.querySelector('.close').focus()}}
 function endPointer(e,cancel=false){
  if(!fingers.has(e.pointerId))return;const click=!cancel&&!gestureMoved&&fingers.size===1&&drag?.id===e.pointerId;
  fingers.delete(e.pointerId);pinch=null;
@@ -662,52 +742,10 @@ area.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.0
 document.querySelector('#out').onclick=()=>{zoom=clamp(zoom-.15,.7,1.6);update()};document.querySelector('#in').onclick=()=>{zoom=clamp(zoom+.15,.7,1.6);update()};document.querySelector('#reset').onclick=()=>{yaw=-34;pitch=-34;zoom=1;update()};
 document.querySelector('#lights').onclick=e=>{night=!night;document.body.classList.toggle('night',night);e.currentTarget.setAttribute('aria-pressed',String(!night));e.currentTarget.setAttribute('aria-label',night?'Acender a luz do quarto':'Apagar a luz do quarto');document.querySelector('#lightText').textContent=night?'Luz apagada':'Luz acesa';render()};
 function close(){modal.hidden=true;prevFocus?.focus()};modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
-document.addEventListener('keydown',e=>{if(!photoModal.hidden){if(e.key==='Escape')closePhotos();else if(e.key==='ArrowLeft'){showPhoto(photoIndex-1);e.preventDefault()}else if(e.key==='ArrowRight'){showPhoto(photoIndex+1);e.preventDefault()}return}if(!vinylModal.hidden){if(e.key==='Escape')closeVinyls();return}if(e.key==='Escape'&&!libraryModal.hidden){closeCollection();return}if(!libraryModal.hidden)return;if(e.key==='Escape'&&!modal.hidden){close();return}if(!modal.hidden)return;if(e.key==='ArrowLeft')yaw=clamp(yaw-5,-62,-11);else if(e.key==='ArrowRight')yaw=clamp(yaw+5,-62,-11);else if(e.key==='ArrowUp')pitch=clamp(pitch-5,-57,-17);else if(e.key==='ArrowDown')pitch=clamp(pitch+5,-57,-17);else return;e.preventDefault();render()});
+document.addEventListener('keydown',e=>{if(!drawerModal.hidden){if(e.key==='Escape')hideDrawer();return}if(!photoModal.hidden){if(e.key==='Escape')closePhotos();else if(e.key==='ArrowLeft'){showPhoto(photoIndex-1);e.preventDefault()}else if(e.key==='ArrowRight'){showPhoto(photoIndex+1);e.preventDefault()}return}if(!vinylModal.hidden){if(e.key==='Escape')closeVinyls();return}if(e.key==='Escape'&&!libraryModal.hidden){closeCollection();return}if(!libraryModal.hidden)return;if(e.key==='Escape'&&!modal.hidden){close();return}if(!modal.hidden)return;if(e.key==='ArrowLeft')yaw=clamp(yaw-5,-62,-11);else if(e.key==='ArrowRight')yaw=clamp(yaw+5,-62,-11);else if(e.key==='ArrowUp')pitch=clamp(pitch-5,-57,-17);else if(e.key==='ArrowDown')pitch=clamp(pitch+5,-57,-17);else return;e.preventDefault();render()});
 
-// Clock remains independent of the room's existing light switch.
-let lifeTimer=0,drawerFrame=0;
-const poseSlots=['sleep','stretch','coffee','play','read','cuddle'];
-// Optional original drawings, one transparent pair per slot. The approved seated art remains the visible fallback until new artwork is supplied.
-for(const slot of poseSlots){
- const asset='assets/poses/'+slot+'.webp';
- if(!ROOM_ASSETS[asset])continue;
- const img=new Image();img.onload=()=>{T['dolls-'+slot]=img;if(area.dataset.moment===slot){coupleFace.tex='dolls-'+slot;render()}};img.src=roomAsset(asset);
-}
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-function syncRoomLife(date=new Date()){
- const state=roomLifeState(date),key=state.day?(state.twilight?'windowTwilight':'windowDay'):'window';
- const cap=document.querySelector('#roomClock');
- if(cap)cap.textContent='Barra Mansa · '+state.clock+' · '+(state.day?'Dia':'Noite');
- area.dataset.daylight=state.day?'day':'night';
- area.dataset.moment=state.moment;
- const poseTex=T['dolls-'+state.moment]?'dolls-'+state.moment:'dolls';
- const changed=windowFace.tex!==key||coupleFace.tex!==poseTex;
- windowFace.tex=key;coupleFace.tex=poseTex;if(changed)render();
- return state;
-}
-function updateDrawerFaces(d){d.faces.forEach((f,i)=>{f.points=d.base[i].map(([x,y,z])=>[x,y,z+d.offset]);});}
-function toggleDrawer(id){
- const drawer=drawers.get(id);if(!drawer)return;
- const opening=!drawer.open;
- for(const [k,d] of drawers){d.open=k===id&&opening;d.target=d.open?d.max:0;}
- for(const b of document.querySelectorAll('[data-drawer]'))b.setAttribute('aria-pressed',String(drawers.get(b.dataset.drawer).open));
- area.dataset.openDrawer=opening?id:'';
- // Software fallback stays responsive; motion is reserved for the GPU.
- if(reducedMotion.matches||!(gpu instanceof DepthRenderer)){for(const d of drawers.values()){d.offset=d.target;updateDrawerFaces(d)}render();return}
- if(drawerFrame)return;
- const animate=()=>{let moving=false;for(const d of drawers.values()){let diff=d.target-d.offset;if(Math.abs(diff)<.25)d.offset=d.target;else{d.offset+=diff*.25;moving=true}updateDrawerFaces(d)}render();drawerFrame=moving?requestAnimationFrame(animate):0;};
- drawerFrame=requestAnimationFrame(animate);
-}
-document.querySelectorAll('[data-drawer]').forEach(b=>b.onclick=()=>toggleDrawer(b.dataset.drawer));
-syncRoomLife();lifeTimer=setInterval(()=>syncRoomLife(),30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRoomLife()});
-// A gentle paper-cutout breathing motion, not a substitute for the six pending drawings.
-let lastBreath=0;
-function roomBreath(t){
- requestAnimationFrame(roomBreath);
- if(reducedMotion.matches||document.hidden||!(gpu instanceof DepthRenderer)||fingers.size||drawerFrame)return;
- if(t-lastBreath<100)return;lastBreath=t;
- const lift=.55*(1+Math.sin(t/1100));
- coupleFace.points=coupleBase.map(([x,y,z],i)=>[x,y-(i<2?lift:0),z]);render();
-}
-if(gpu instanceof DepthRenderer&&!reducedMotion.matches)requestAnimationFrame(roomBreath);
+// Tiny low-frequency motion rather than a permanent high-FPS 3D render loop on phones.
+syncRoutine(true);
+setInterval(()=>syncRoutine(),15000);
+breathingTimer=setInterval(breathe,200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRoutine(true);else {dollFace.points=dollBase.map(p=>p.slice())}});
