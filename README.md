@@ -5,6 +5,7 @@ Quarto interativo em miniatura. [GitHub Pages](https://midariikishimalove-a11y.g
 ## Novidades
 - Janela com posição solar aproximada de Barra Mansa, RJ, e fuso America/Sao_Paulo. Céu de madrugada, amanhecer, dia, pôr do sol e noite, automático e sem geolocalização.
 - Seis poses ilustradas: 00–06 dormir; 06–09 acordar; 09–12 café; 12–17 ler HQ; 17–21 jogar; 21–24 carinho. Movimento suave no WebGL quando disponível; redução de movimento respeitada.
+- As personagens usam roupas casuais e confortáveis em casa (camisetas, calças de pijama e meias).
 - Cinco gavetas com bilhetes e animação de abertura e fechamento; duas no criado-mudo e três na mesa. Em dispositivos com renderização por CPU, abertura imediata.
 - Mantidas as galerias, as canecas decorativas e toda a decoração. Guarda-roupa, gato e mudanças de iluminação ficam para depois.
 

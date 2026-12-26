@@ -563,7 +563,7 @@ poseSheet.onload=()=>{
  syncRoutine(true);
 };
 poseSheet.onerror=()=>{area.dataset.posesLoaded='0'};
-poseSheet.src='couple-routine.png';
+poseSheet.src='couple-routine.png?v=20';
 for(const m of drawerModels)setDrawerPosition(m,0);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function syncRoutine(force=false){
