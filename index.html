@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171019">
 <title>Elis & Sab — Nosso quarto</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header class="top">
@@ -15,8 +15,8 @@
 <main class="main">
   <div class="scene-area" id="sceneArea" role="group" aria-label="Maquete tridimensional de um quarto. Arraste para mudar o ângulo."><div class="shadow"></div><div class="viewport"><div class="world" id="world"></div></div></div>
   <div class="bottom">
-    <div class="routine-status"><time id="roomClock" aria-label="Horário de Barra Mansa"></time><span aria-hidden="true">·</span><span id="routineLabel"></span></div>
-    <div class="hint"><span>⟷</span> Arraste para explorar <b>·</b> Toque nas duas ou nas gavetas</div>
+    <div class="routine-status"><time id="roomClock" aria-label="Horário de Barra Mansa"></time><span aria-hidden="true">·</span><span id="routineLabel"></span><span aria-hidden="true">·</span><a id="weatherStatus" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" aria-label="Clima de Barra Mansa, dados Open-Meteo"></a></div>
+    <div class="hint"><span>⟷</span> Arraste para explorar <b>·</b> Toque nos objetos e nas duas</div>
     <div class="controls">
       <button id="out" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
       <button id="reset" aria-label="Voltar à visão inicial" title="Visão inicial">⌂</button>
@@ -26,6 +26,7 @@
       <button class="hq-control" id="photoBtn" aria-label="Abrir polaroides">Fotos</button>
       <button class="hq-control" id="drawersBtn" aria-label="Explorar gavetas">Gavetas</button>
     </div>
+    <div class="controls more-controls"><button class="hq-control" id="tvBtn" aria-label="Abrir televisão">TV</button><button class="hq-control" id="recordBtn" aria-label="Abrir toca-discos">Toca-discos</button><button class="hq-control" id="calendarBtn" aria-label="Abrir calendário">Calendário</button></div>
   </div>
 </main>
 <div class="modal" id="letter" hidden><div class="shade" data-close></div><article class="note" role="dialog" aria-modal="true" aria-labelledby="noteTitle"><button data-close class="close" aria-label="Fechar">×</button><span>♥</span><h2 id="noteTitle">Nosso pequeno mundo</h2><p>Em qualquer universo,<br>eu escolheria você.</p><small>Elis & Sab</small></article></div>
@@ -33,14 +34,18 @@
 <div class="modal" id="vinylLibrary" hidden><div class="shade" data-close-vinyls></div><article class="hq-panel vinyl-panel" role="dialog" aria-modal="true" aria-labelledby="vinylTitle"><header class="hq-head"><div><h2 id="vinylTitle">Nossos vinis</h2><p>Escolha uma capa para deixar ao lado do toca-discos.</p></div><button id="closeVinyls" data-close-vinyls aria-label="Fechar coleção de vinis" class="hq-close">×</button></header><div class="hq-scroll"><div class="vinyl-grid" id="vinylGrid"></div></div><div class="vinyl-selection" aria-live="polite"><span>Capa em destaque</span><strong id="vinylSelected"></strong></div></article></div>
 <div class="modal" id="photoLibrary" hidden><div class="shade" data-close-photos></div><article class="hq-panel photo-panel" role="dialog" aria-modal="true" aria-labelledby="photoTitle"><header class="hq-head"><div><h2 id="photoTitle">Nossas polaroides</h2></div><button id="closePhotos" data-close-photos aria-label="Fechar polaroides" class="hq-close">×</button></header><div class="photo-view"><div class="photo-paper"><img id="photoMain" alt=""></div></div><div class="photo-navigation"><button id="prevPhoto" aria-label="Polaroide anterior">‹</button><span id="photoCount" aria-live="polite"></span><button id="nextPhoto" aria-label="Próxima polaroide">›</button></div><div class="photo-thumbs" id="photoThumbs"></div></article></div>
 <div class="modal" id="drawerModal" hidden><div class="shade" data-close-drawer></div><article class="note drawer-note" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><button data-close-drawer class="close" aria-label="Fechar">×</button><span id="drawerIcon" aria-hidden="true">♥</span><h2 id="drawerTitle">Gaveta</h2><p id="drawerMessage"></p><div class="drawer-switches" id="drawerSwitches" aria-label="Escolher gaveta"></div><button id="shutDrawer" class="drawer-shut">Fechar gaveta</button></article></div>
+<div class="modal" id="tvModal" hidden><div class="shade" data-extra-close></div><article class="hq-panel extra-panel" role="dialog" aria-modal="true" aria-labelledby="tvTitle"><header class="hq-head"><div><h2 id="tvTitle">TV de tubo</h2><p id="tvStatus">TV desligada</p></div><button data-extra-close class="hq-close" aria-label="Fechar televisão">×</button></header><div class="hq-scroll"><div class="crt-modal"><div class="crt-glass"><canvas id="tvCanvas" width="320" height="220" aria-label="Tela da televisão"></canvas><video id="tvFileVideo" controls playsinline hidden></video></div><div class="crt-side"><div class="speaker-grill"></div><button id="tvPower" aria-pressed="false">Ligar</button></div></div><label class="media-input">Escolher vídeo do aparelho<input id="tvFile" type="file" accept="video/*"></label><p class="small-muted">TV preparada para os vídeos que você enviar. Um vídeo escolhido agora fica só neste aparelho durante a sessão.</p></div></article></div>
+<div class="modal" id="recordModal" hidden><div class="shade" data-extra-close></div><article class="hq-panel extra-panel" role="dialog" aria-modal="true" aria-labelledby="recordTitleHeading"><header class="hq-head"><div><h2 id="recordTitleHeading">Nosso toca-discos</h2><p id="recordStatus">Disco parado</p></div><button data-extra-close class="hq-close" aria-label="Fechar toca-discos">×</button></header><div class="hq-scroll"><div class="record-stage"><div class="record-deck"><div class="record-disc" id="recordDisc"><div id="recordCenter"></div></div><div class="record-arm"></div></div><img id="recordCover" alt="Capa selecionada"></div><h3 id="recordTitle"></h3><select id="recordSelect" aria-label="Selecionar vinil"></select><div class="extra-buttons"><button id="recordPower" aria-pressed="false">Girar disco</button></div><p class="small-muted">Sem músicas por enquanto. Escolha a capa e faça o disco girar.</p></div></article></div>
+<div class="modal" id="calendarModal" hidden><div class="shade" data-extra-close></div><article class="hq-panel extra-panel" role="dialog" aria-modal="true" aria-labelledby="calendarTitle"><header class="hq-head"><div><h2 id="calendarTitle">Nossas datas</h2><p>Aniversários e pequenos momentos</p></div><button data-extra-close class="hq-close" aria-label="Fechar calendário">×</button></header><div class="hq-scroll"><div class="month-nav"><button id="prevMonth" aria-label="Mês anterior">‹</button><h3 id="calendarMonth"></h3><button id="nextMonth" aria-label="Próximo mês">›</button></div><div class="calendar-grid weekdays"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="calendar-grid" id="calendarDays"></div><div id="calendarEvents"></div><form id="eventForm" class="event-form"><h3>Adicionar data</h3><label>Nome da lembrança<input id="eventTitle" maxlength="60" required placeholder="Ex.: nosso aniversário"></label><label>Data<input id="eventDate" type="date" required></label><label>Tipo<select id="eventKind"><option value="birthday">Aniversário (repete todo ano)</option><option value="important">Outra data importante</option></select></label><button type="submit">Guardar data</button><p id="calendarStatus" class="small-muted">As datas ficam neste navegador. Só aniversários decoram o quarto.</p></form></div></article></div>
 <script src="assets-data.js?v=19"></script>
-<script src="routine.js?v=19"></script>
-<script src="mugs.js?v=19"></script>
-<script src="vinyls.js?v=19"></script>
-<script src="hqs.js?v=19"></script>
-<script src="depth-renderer.js?v=19"></script>
-<script src="posters.js?v=19"></script>
-<script src="theme.js?v=19"></script>
-<script src="room.js?v=20"></script>
+<script src="routine.js?v=18"></script>
+<script src="extras.js?v=21"></script>
+<script src="mugs.js?v=18"></script>
+<script src="vinyls.js?v=18"></script>
+<script src="hqs.js?v=18"></script>
+<script src="depth-renderer.js?v=21"></script>
+<script src="posters.js?v=18"></script>
+<script src="theme.js?v=18"></script>
+<script src="room.js?v=21"></script>
 </body>
 </html>

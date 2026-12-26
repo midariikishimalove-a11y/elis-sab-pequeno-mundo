@@ -1,4 +1,4 @@
-const cutoutHint=key=>/^(contact|wallLight|wireBack|wireLeft|dolls|guitar|plantLeaf|photoCord|heart|bulb|bloom-|rugOval|record)/.test(key);
+const cutoutHint=key=>/^(contact|wallLight|wireBack|wireLeft|dolls|guitar|plantLeaf|photoCord|heart|bulb|bloom-|rugOval|record|birthday|spin-)/.test(key);
 /* Tiny WebGL renderer. Depth testing, texture sampling and alpha cutouts.
    CPU-side camera projections are shared with the hit testing and fallback. */
 class DepthRenderer{
